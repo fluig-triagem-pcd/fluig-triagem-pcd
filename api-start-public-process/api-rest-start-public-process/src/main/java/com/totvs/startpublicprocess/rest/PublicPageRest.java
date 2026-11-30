@@ -234,7 +234,21 @@ public class PublicPageRest {
             // registra apenas codigo e inicio da resposta de erro (sem dados do formulario)
             LOG.log(Level.WARNING, "Fluig recusou o inicio do processo. HTTP " + code + " - "
                     + (resp.length() > 300 ? resp.substring(0, 300) : resp));
-                        return resposta(502, false, "Nao foi possivel concluir o envio. [DIAG Fluig HTTP " + code + ": " + (resp.length() > 300 ? resp.substring(0, 300) : resp) + "]", null);
+                                    String diag2 = "";
+            try {
+                HttpURLConnection c2 = (HttpURLConnection) new URL(cfg.getProperty("base.url") + "/api/public/2.0/users/getCurrent").openConnection();
+                c2.setRequestMethod("GET");
+                c2.setConnectTimeout(15000);
+                c2.setReadTimeout(30000);
+                c2.setRequestProperty("Accept", "application/json");
+                consumer.sign(c2);
+                int code2 = c2.getResponseCode();
+                String resp2 = lerTudo(code2 >= 400 ? c2.getErrorStream() : c2.getInputStream());
+                diag2 = " | getCurrent HTTP " + code2 + ": " + (resp2.length() > 200 ? resp2.substring(0, 200) : resp2);
+            } catch (Exception e2) {
+                diag2 = " | getCurrent falhou: " + e2;
+            }
+            return resposta(502, false, "Nao foi possivel concluir o envio. [DIAG Fluig HTTP " + code + ": " + (resp.length() > 300 ? resp.substring(0, 300) : resp) + diag2 + "]", null);
 
         } finally {
             if (conn != null) {
