@@ -234,7 +234,7 @@ public class PublicPageRest {
             // registra apenas codigo e inicio da resposta de erro (sem dados do formulario)
             LOG.log(Level.WARNING, "Fluig recusou o inicio do processo. HTTP " + code + " - "
                     + (resp.length() > 300 ? resp.substring(0, 300) : resp));
-            return resposta(502, false, "Nao foi possivel concluir o envio.", null);
+                        return resposta(502, false, "Nao foi possivel concluir o envio. [DIAG Fluig HTTP " + code + ": " + (resp.length() > 300 ? resp.substring(0, 300) : resp) + "]", null);
 
         } finally {
             if (conn != null) {
